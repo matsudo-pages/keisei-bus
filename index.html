@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>京成バス運行情報｜市川駅⇔市川総合病院・府中橋</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #edf1f5;
+        --surface: #ffffff;
+        --surface-2: #f2f6f9;
+        --ink: #0d1a24;
+        --ink-soft: #44545f;
+        --line: #c9d4dd;
+        --accent: #00589e;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcecf8;
+        --next-bg: #e2f3e7;
+        --next-ink: #0e4423;
+        --next-line: #9fd3ae;
+        --late-bg: #fdeeda;
+        --late-ink: #6e3d05;
+        --late-line: #f0bd72;
+        --late-btn: #9a5200;
+        --status-bg: #fdf3e0;
+        --status-ink: #6e4a08;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1218;
+          --surface: #18222c;
+          --surface-2: #1f2c38;
+          --ink: #f2f7fb;
+          --ink-soft: #a9bcc9;
+          --line: #3a4c5b;
+          --accent: #57a9ec;
+          --accent-ink: #08131d;
+          --accent-soft: #1d3450;
+          --next-bg: #14301f;
+          --next-ink: #9fe3b2;
+          --next-line: #2f6b42;
+          --late-bg: #3d2c10;
+          --late-ink: #ffd9a0;
+          --late-line: #8a6420;
+          --late-btn: #ffb84d;
+          --status-bg: #3a2f16;
+          --status-ink: #f0c96a;
+        }
+      }
+
+      html { font-size: 17px; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+        line-height: 1.6;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 22px 16px 44px;
+      }
+
+      /* ===== 現在時刻 ===== */
+      .now-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .now-line .clock {
+        font-size: 1.5rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+      }
+      .daytype {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 999px;
+        padding: 6px 14px;
+        white-space: nowrap;
+      }
+      .howto {
+        margin: 0 0 22px;
+        font-size: 1rem;
+        color: var(--ink-soft);
+      }
+      .howto strong { color: var(--ink); }
+
+      /* ===== 運行状況バナー ===== */
+      .status-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 64px;
+        background: var(--status-bg);
+        color: var(--status-ink);
+        border: 1px solid var(--late-line);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 26px;
+        text-decoration: none;
+      }
+      .status-banner .sb-text { font-size: 1.05rem; font-weight: 800; display: block; }
+      .status-banner .sb-sub { display: block; font-size: 0.85rem; font-weight: 400; margin-top: 2px; }
+      .status-banner .sb-go { font-size: 1.6rem; font-weight: 800; }
+
+      /* ===== 区間カード ===== */
+      section.route {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 24px 18px 20px;
+        margin-bottom: 30px;
+      }
+      section.route > h2 {
+        margin: 0 0 6px;
+        font-size: 1.3rem;
+        line-height: 1.4;
+      }
+      section.route > h2 .swap { color: var(--ink-soft); font-weight: 400; }
+      .route-meta {
+        margin: 0 0 20px;
+        font-size: 0.92rem;
+        color: var(--ink-soft);
+      }
+
+      /* ===== 方向パネル ===== */
+      .direction {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px 16px 18px;
+        margin-bottom: 18px;
+      }
+      .direction:last-child { margin-bottom: 0; }
+      .dir-name {
+        margin: 0 0 10px;
+        font-size: 1.55rem;
+        font-weight: 800;
+        line-height: 1.35;
+        letter-spacing: 0.01em;
+      }
+      .dir-name .arrow { color: var(--accent); margin: 0 2px; }
+      .dir-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .fact {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 5px 12px;
+        white-space: nowrap;
+      }
+      .dir-detail {
+        margin: 0 0 16px;
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+      }
+
+      /* ===== 次発ボックス ===== */
+      .next-box {
+        background: var(--next-bg);
+        color: var(--next-ink);
+        border: 1px solid var(--next-line);
+        border-radius: 14px;
+        padding: 16px 16px 14px;
+        margin-bottom: 14px;
+      }
+      .next-box .next-label {
+        display: block;
+        font-size: 0.92rem;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+      .next-box .next-time {
+        display: block;
+        font-size: 2.3rem;
+        font-weight: 800;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+      }
+      .next-box .next-after {
+        display: block;
+        margin-top: 6px;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .next-box .next-msg {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.55;
+      }
+
+      /* ===== 直前のバス（遅延の可能性）ボックス ===== */
+      .late-box {
+        background: var(--late-bg);
+        color: var(--late-ink);
+        border: 2px solid var(--late-line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .late-box .late-title {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 6px;
+      }
+      .late-box .late-text {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.55;
+        margin-bottom: 14px;
+      }
+      a.late-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 60px;
+        padding: 12px 16px;
+        background: var(--late-btn);
+        color: #ffffff;
+        font-size: 1.08rem;
+        font-weight: 800;
+        text-decoration: none;
+        border-radius: 12px;
+        text-align: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        a.late-btn { color: #231600; }
+      }
+      a.late-btn:active { filter: brightness(1.15); }
+
+      /* ===== 接近情報ボタン ===== */
+      a.live-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 68px;
+        padding: 14px 16px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-decoration: none;
+        border-radius: 14px;
+        text-align: center;
+      }
+      a.live-btn:active { filter: brightness(1.15); }
+      .live-note {
+        margin: 8px 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        text-align: center;
+      }
+      a.sub-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        margin-top: 6px;
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .no-tt-note {
+        margin: 0 0 16px;
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+      }
+
+      /* ===== ライブ接近情報への案内 ===== */
+      .live-guide {
+        background: var(--accent-soft);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px 12px;
+        margin-bottom: 14px;
+      }
+      .live-guide-title {
+        display: block;
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .live-guide-text {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        color: var(--ink-soft);
+      }
+
+      /* ===== 時刻表（折りたたみ） ===== */
+      details.tt {
+        margin-top: 14px;
+        border-top: 1px dashed var(--line);
+        padding-top: 10px;
+      }
+      details.tt summary {
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent);
+        padding: 10px 0;
+        min-height: 48px;
+      }
+      .tt-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 8px 12px;
+        margin: 10px 0 8px;
+        font-size: 0.95rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .tt-grid .row b { font-weight: 800; margin-right: 5px; }
+      .tt-grid .row.past { opacity: 0.4; }
+      .tt-grid .row.next { font-weight: 800; color: var(--next-ink); }
+      .tt-note { font-size: 0.85rem; color: var(--ink-soft); margin: 6px 0 10px; }
+
+      footer {
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        margin-top: 6px;
+      }
+      footer p { margin: 0 0 8px; }
+      footer a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="now-line">
+        <span class="clock" id="clock">--:--</span>
+        <span class="daytype" id="daytype">読み込み中</span>
+      </div>
+      <p class="howto">各カードに<strong>時刻表上の次発</strong>を表示しています。バスの現在位置・遅延・あと約何分などの<strong>ライブの接近情報は公式ページで見られます</strong>。各方向の<strong>「今の接近情報を見る」</strong>ボタンから開いてください。</p>
+
+      <a class="status-banner" href="https://www.keiseibus.co.jp/operation-status/" target="_blank" rel="noopener">
+        <span>
+          <span class="sb-text">運休・大幅遅延の告知を確認</span>
+          <span class="sb-sub">京成バス公式「運行状況」一覧ページ</span>
+        </span>
+        <span class="sb-go" aria-hidden="true">›</span>
+      </a>
+
+      <!-- 区間1：市川駅 ⇔ 市川総合病院 -->
+      <section class="route" aria-labelledby="r1">
+        <h2 id="r1">市川駅 <span class="swap">⇔</span> 市川総合病院</h2>
+        <p class="route-meta">京成バス千葉ウエスト｜市61（八方橋経由）・市62（八幡六丁目経由）</p>
+
+        <div class="direction" data-dir="st-hosp">
+          <h3 class="dir-name">市川駅 <span class="arrow">→</span> 市川総合病院</h3>
+          <div class="dir-facts">
+            <span class="fact">北口 2番のりば</span>
+            <span class="fact">市61・市62</span>
+            <span class="fact">所要 約8〜15分</span>
+          </div>
+          <p class="dir-detail">市川学園行。市61は八方橋経由、市62は八幡六丁目経由です。</p>
+          <div class="live-guide">
+            <span class="live-guide-title">ライブの接近情報は公式ページで見られます</span>
+            <p class="live-guide-text">遅延・あと約何分・バスの現在位置は、下の「今の接近情報を見る」ボタンから公式ページでご確認ください。</p>
+          </div>
+
+          <div class="late-box" hidden>
+            <span class="late-title"></span>
+            <span class="late-text">遅れている場合はまだ来ていないことがあります。来ているかどうかは、下のボタン先の公式の接近情報で確認してください。</span>
+            <a class="late-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001376" target="_blank" rel="noopener">このバスの接近情報を見る</a>
+          </div>
+
+          <div class="next-box" hidden>
+            <span class="next-label">時刻表上の次発（遅延は反映されません）</span>
+            <span class="next-time"></span>
+            <span class="next-after"></span>
+            <span class="next-msg"></span>
+          </div>
+
+          <a class="live-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001376" target="_blank" rel="noopener">今の接近情報を見る</a>
+          <p class="live-note">京成バスナビ（公式）・市川駅 2番のりば</p>
+          <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020618&amp;course-sequence=0008200359-1" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
+          <details class="tt">
+            <summary class="tt-summary">時刻表（市川駅 発）</summary>
+            <div class="tt-grid"></div>
+            <p class="tt-note">市61・市62（市川学園行）の市川駅発車時刻です。京成バスナビ公式の時刻表（2026年12月28日現在）をもとに、今日のダイヤを表示しています。遅延時は定刻どおりに来ないことがあります。</p>
+          </details>
+        </div>
+
+        <div class="direction" data-dir="sugano-st">
+          <h3 class="dir-name">菅野四丁目 <span class="arrow">→</span> 市川駅</h3>
+          <div class="dir-facts">
+            <span class="fact">市61</span>
+            <span class="fact">所要 約13分</span>
+          </div>
+          <p class="dir-detail">市61 市川駅行［八方橋経由］。市川総合病院の1つ手前のバス停です。</p>
+
+          <div class="live-guide">
+            <span class="live-guide-title">ライブの接近情報は公式ページで見られます</span>
+            <p class="live-guide-text">遅延・あと約何分・バスの現在位置は、下の「今の接近情報を見る」ボタンから公式ページでご確認ください。</p>
+          </div>
+
+          <div class="late-box" hidden>
+            <span class="late-title"></span>
+            <span class="late-text">遅れている場合はまだ来ていないことがあります。来ているかどうかは、下のボタン先の公式の接近情報で確認してください。</span>
+            <a class="late-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020906&amp;pole=000000001450" target="_blank" rel="noopener">このバスの接近情報を見る</a>
+          </div>
+
+          <div class="next-box" hidden>
+            <span class="next-label">時刻表上の次発（遅延は反映されません）</span>
+            <span class="next-time"></span>
+            <span class="next-after"></span>
+            <span class="next-msg"></span>
+          </div>
+
+          <a class="live-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020906&amp;pole=000000001450" target="_blank" rel="noopener">今の接近情報を見る</a>
+          <p class="live-note">京成バスナビ（公式）・菅野四丁目のりば</p>
+          <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020906&amp;course-sequence=0008200357-15" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
+          <details class="tt">
+            <summary class="tt-summary">時刻表（菅野四丁目 発）</summary>
+            <div class="tt-grid"></div>
+            <p class="tt-note">市61（市川駅行）の菅野四丁目発車時刻です。京成バスナビ公式の時刻表（2026年12月29日現在）をもとに、今日のダイヤを表示しています。遅延時は定刻どおりに来ないことがあります。</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- 区間2：市川駅 ⇔ 府中橋 -->
+      <section class="route" aria-labelledby="r2">
+        <h2 id="r2">市川駅 <span class="swap">⇔</span> 府中橋</h2>
+        <p class="route-meta">松51系（国分経由など）・松戸駅行／市川駅行</p>
+
+        <div class="direction" data-dir="st-fuchu">
+          <h3 class="dir-name">市川駅 <span class="arrow">→</span> 府中橋</h3>
+          <div class="dir-facts">
+            <span class="fact">3番のりば</span>
+            <span class="fact">松51系</span>
+            <span class="fact">所要 約11分</span>
+          </div>
+          <p class="dir-detail">松51／51-2／54／55 松戸駅行。府中橋は市川真間駅の先、市川駅から数停留所です。</p>
+          <div class="live-guide">
+            <span class="live-guide-title">ライブの接近情報は公式ページで見られます</span>
+            <p class="live-guide-text">遅延・あと約何分・バスの現在位置は、下の「今の接近情報を見る」ボタンから公式ページでご確認ください。</p>
+          </div>
+
+          <div class="late-box" hidden>
+            <span class="late-title"></span>
+            <span class="late-text">遅れている場合はまだ来ていないことがあります。来ているかどうかは、下のボタン先の公式の接近情報で確認してください。</span>
+            <a class="late-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001374" target="_blank" rel="noopener">このバスの接近情報を見る</a>
+          </div>
+
+          <div class="next-box" hidden>
+            <span class="next-label">時刻表上の次発（遅延は反映されません）</span>
+            <span class="next-time"></span>
+            <span class="next-after"></span>
+            <span class="next-msg"></span>
+          </div>
+
+          <a class="live-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001374" target="_blank" rel="noopener">今の接近情報を見る</a>
+          <p class="live-note">京成バスナビ（公式）・市川駅 3番のりば</p>
+          <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020618&amp;course-sequence=0008200426-1" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
+          <details class="tt">
+            <summary class="tt-summary">時刻表（市川駅 発）</summary>
+            <div class="tt-grid"></div>
+            <p class="tt-note">松戸駅行（松51・51-2・54・55）の市川駅発車時刻のみ掲載しています。同じのりばの聖徳学園行（市44）は含みません。京成バスナビ公式の時刻表（2026年12月28日現在）をもとに、今日のダイヤを表示しています。遅延時は定刻どおりに来ないことがあります。</p>
+          </details>
+        </div>
+
+        <div class="direction" data-dir="fuchu-st">
+          <h3 class="dir-name">府中橋 <span class="arrow">→</span> 市川駅</h3>
+          <div class="dir-facts">
+            <span class="fact">松51系</span>
+            <span class="fact">所要 約11分</span>
+          </div>
+          <p class="dir-detail">松51系 市川駅行（市41・市42など、ほかの市川駅行も同じのりばから出ます）。</p>
+          <div class="live-guide">
+            <span class="live-guide-title">ライブの接近情報は公式ページで見られます</span>
+            <p class="live-guide-text">遅延・あと約何分・バスの現在位置は、下の「今の接近情報を見る」ボタンから公式ページでご確認ください。</p>
+          </div>
+
+          <div class="late-box" hidden>
+            <span class="late-title"></span>
+            <span class="late-text">遅れている場合はまだ来ていないことがあります。来ているかどうかは、下のボタン先の公式の接近情報で確認してください。</span>
+            <a class="late-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020884&amp;pole=000000001394" target="_blank" rel="noopener">このバスの接近情報を見る</a>
+          </div>
+
+          <div class="next-box" hidden>
+            <span class="next-label">時刻表上の次発（遅延は反映されません）</span>
+            <span class="next-time"></span>
+            <span class="next-after"></span>
+            <span class="next-msg"></span>
+          </div>
+
+          <a class="live-btn" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020884&amp;pole=000000001394" target="_blank" rel="noopener">今の接近情報を見る</a>
+          <p class="live-note">京成バスナビ（公式）・府中橋のりば</p>
+          <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020884&amp;course-sequence=0008200428-25" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
+          <details class="tt">
+            <summary class="tt-summary">時刻表（府中橋 発）</summary>
+            <div class="tt-grid"></div>
+            <p class="tt-note">府中橋発・市川駅行すべてのバスの発車時刻です。京成バスナビ公式の時刻表（2026年12月28日現在）をもとに、今日のダイヤを表示しています。遅延時は定刻どおりに来ないことがあります。</p>
+          </details>
+        </div>
+      </section>
+
+      <footer>
+        <p>ライブの接近情報は、リンク先の京成バス公式（京成バスナビ／NAVITIME）で確認できます。このページ自体は位置情報を取得せず、入力や送信も行いません。</p>
+        <p>ダイヤ改正や工事などで変わることがあります。最終確認は<a href="https://www.keiseibus.co.jp/operation-status/" target="_blank" rel="noopener">京成バス公式サイト</a>で。</p>
+      </footer>
+    </main>
+
+    <script>
+      // ===== 時刻表データ（京成バスナビ公式時刻表で確認・2026年12月28日現在） =====
+      // 形式: { 方向キー: { from: 発車地名, weekdayOnly: 平日のみ対応か, tt: { weekday/saturday/sunday: { 時: [分, ...] } } } }
+      var TIMETABLES = {
+        // 市川駅 → 市川総合病院（市川駅 2番のりば・市61/市62 市川学園行の市川駅発車時刻）
+        "st-hosp": {
+          from: "市川駅",
+          tt: {
+            weekday: {
+              6: [45],
+              7: [5, 25, 45],
+              8: [0, 20, 40],
+              9: [0, 20, 40, 58],
+              10: [20, 40],
+              11: [0, 20, 40],
+              12: [0, 20, 40],
+              13: [0, 20, 35, 45],
+              14: [0, 20, 40],
+              15: [0, 20, 40],
+              16: [0, 20, 40],
+              17: [5, 25, 45],
+              18: [5, 25, 45],
+              19: [5, 25, 45],
+              20: [20, 55]
+            },
+            saturday: {
+              7: [10, 30, 50],
+              8: [10, 30, 50],
+              9: [10, 30, 50],
+              10: [10, 40],
+              11: [10, 35, 50],
+              12: [10, 30, 45],
+              13: [20, 50],
+              14: [10, 40],
+              15: [10, 25, 50],
+              16: [0, 25, 50],
+              17: [15, 30, 45],
+              18: [5, 20, 40],
+              19: [0, 35],
+              20: [10, 40]
+            },
+            sunday: {
+              7: [20, 45],
+              8: [10, 30, 50],
+              9: [20, 50],
+              10: [20, 50],
+              11: [20, 50],
+              12: [10, 40],
+              13: [10, 30],
+              14: [0, 25],
+              15: [0, 35, 50],
+              16: [10, 50],
+              17: [20, 50],
+              18: [20, 55],
+              19: [10, 35],
+              20: [10, 40]
+            }
+          }
+        },
+        // 菅野四丁目 → 市川駅（菅野四丁目のりば・市61 市川駅行の菅野四丁目発車時刻）
+        "sugano-st": {
+          from: "菅野四丁目",
+          tt: {
+            weekday: {
+              6: [31, 47],
+              7: [7, 27, 42],
+              8: [2, 22, 42],
+              9: [2, 22, 40],
+              10: [2, 22, 42],
+              11: [2, 22, 42],
+              12: [2, 22, 42],
+              13: [2, 17, 27, 42],
+              14: [2, 22, 42],
+              15: [2, 22, 42],
+              16: [2, 22, 45],
+              17: [5, 25, 45],
+              18: [5, 25, 45],
+              19: [5, 26],
+              20: [1, 39]
+            },
+            saturday: {
+              6: [52],
+              7: [12, 32, 52],
+              8: [12, 32, 52],
+              9: [12, 32, 52],
+              10: [22, 52],
+              11: [17, 32, 52],
+              12: [12, 27],
+              13: [2, 32, 52],
+              14: [22, 52],
+              15: [7, 32, 42],
+              16: [7, 32, 57],
+              17: [12, 27, 47],
+              18: [2, 22, 42],
+              19: [18, 53],
+              20: [26]
+            },
+            sunday: {
+              7: [2, 27, 52],
+              8: [12, 32],
+              9: [2, 32],
+              10: [2, 32],
+              11: [2, 32, 52],
+              12: [22, 52],
+              13: [12, 42],
+              14: [7, 42],
+              15: [17, 32, 52],
+              16: [32],
+              17: [2, 32],
+              18: [2, 37, 52],
+              19: [18, 56],
+              20: [26]
+            }
+          }
+        },
+        // 市川駅 → 府中橋（市川駅 3番のりば・松51/51-2/54/55 松戸駅行のみの市川駅発車時刻。市44 聖徳学園行は含まない）
+        "st-fuchu": {
+          from: "市川駅",
+          tt: {
+            weekday: {
+              6: [18, 57],
+              7: [55],
+              8: [43],
+              9: [28],
+              10: [25],
+              11: [29],
+              12: [29],
+              13: [48],
+              14: [57],
+              15: [49],
+              16: [59],
+              18: [4],
+              19: [31]
+            },
+            saturday: {
+              6: [28],
+              7: [50],
+              8: [27],
+              9: [14],
+              10: [22],
+              12: [15],
+              13: [38],
+              14: [28],
+              15: [8, 48],
+              17: [3],
+              18: [0],
+              19: [33]
+            },
+            sunday: {
+              6: [28],
+              7: [50],
+              8: [27],
+              9: [15],
+              10: [22],
+              12: [15],
+              13: [38],
+              14: [28],
+              15: [5, 48],
+              17: [3],
+              18: [1],
+              19: [33]
+            }
+          }
+        },
+        // 府中橋 → 市川駅（府中橋発・市川駅行すべての発車時刻）
+        "fuchu-st": {
+          from: "府中橋",
+          tt: {
+            weekday: {
+              6: [4, 5, 15, 20, 25, 35, 37, 45, 52, 57, 58],
+              7: [4, 8, 12, 16, 21, 22, 28, 32, 33, 35, 40, 43, 47, 50, 51, 56],
+              8: [1, 8, 13, 18, 22, 23, 30, 37, 42, 43, 47, 55],
+              9: [3, 8, 10, 14, 24, 29, 32, 42, 48, 57],
+              10: [5, 6, 15, 23, 30, 36, 43, 49],
+              11: [1, 8, 10, 20, 31, 32, 44, 56],
+              12: [2, 6, 10, 17, 27, 31, 40, 42, 43, 52],
+              13: [1, 5, 16, 30, 31, 43, 44, 50, 57],
+              14: [5, 9, 16, 23, 30, 35, 39, 43, 50, 56],
+              15: [1, 6, 9, 13, 20, 23, 30, 31, 38, 45, 50, 54, 57, 58],
+              16: [3, 13, 17, 25, 29, 37, 40, 45, 52, 59],
+              17: [5, 8, 13, 19, 26, 35, 42, 44, 45, 53, 58],
+              18: [7, 14, 17, 24, 29, 30, 39, 45, 51, 57],
+              19: [1, 7, 10, 19, 27, 34, 41, 49, 52],
+              20: [3, 15, 25, 38, 50, 58],
+              21: [8, 18, 33, 45, 58],
+              22: [13, 26, 38, 51]
+            },
+            saturday: {
+              6: [11, 16, 25, 28, 33, 45, 53, 58],
+              7: [0, 9, 15, 21, 26, 30, 32, 35, 42, 51, 56, 59],
+              8: [3, 7, 8, 17, 26, 29, 35, 41, 49, 56, 57],
+              9: [7, 10, 19, 25, 29, 38, 45, 48],
+              10: [0, 5, 9, 18, 28, 36, 50],
+              11: [1, 11, 17, 21, 28, 33, 42, 48, 55, 57],
+              12: [4, 10, 20, 29, 38, 45, 53],
+              13: [0, 5, 12, 17, 21, 26, 37, 42, 50, 52],
+              14: [0, 6, 10, 11, 23, 34, 45, 50, 58],
+              15: [9, 12, 24, 29, 31, 35, 42, 48, 58],
+              16: [11, 15, 20, 22, 31, 37, 43, 45, 46, 53],
+              17: [1, 6, 13, 20, 28, 35, 38, 40, 47, 50, 57],
+              18: [2, 10, 18, 21, 24, 38, 46, 51, 58],
+              19: [4, 13, 16, 22, 31, 39, 45, 51, 58],
+              20: [6, 20, 38, 48, 59],
+              21: [7, 23, 32, 43, 54],
+              22: [7, 15, 22, 35, 47]
+            },
+            sunday: {
+              6: [11, 30, 50],
+              7: [5, 13, 25, 32, 40, 48, 55],
+              8: [5, 7, 20, 25, 35, 38, 50, 57],
+              9: [3, 8, 20, 34, 42, 50, 56],
+              10: [5, 17, 26, 32, 38, 45, 53, 58],
+              11: [8, 15, 25, 33, 39, 47, 55, 57],
+              12: [5, 15, 25, 30, 40, 43, 55],
+              13: [7, 15, 21, 28, 43, 50, 53],
+              14: [0, 5, 10, 15, 30, 35, 45, 47, 55],
+              15: [0, 8, 11, 20, 28, 31, 38, 48, 55],
+              16: [0, 5, 10, 20, 25, 35, 43, 45, 50, 55],
+              17: [5, 11, 18, 25, 32, 40, 43, 53],
+              18: [0, 8, 15, 25, 35, 45, 50, 55, 58],
+              19: [5, 15, 16, 20, 25, 35, 45, 50, 55],
+              20: [5, 20, 30, 45],
+              21: [5, 15, 30],
+              22: [0, 25]
+            }
+          }
+        }
+      };
+
+      // 定刻を過ぎた直近の便を残す時間（分）。この間は「遅延でまだ来ていない可能性」を案内する
+      var LATE_WINDOW_MIN = 20;
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function fmt(mins) { return Math.floor(mins / 60) + ":" + pad(mins % 60); }
+
+      function dayKeyOf(d) {
+        var day = d.getDay();
+        if (day === 6) return "saturday";
+        if (day === 0) return "sunday";
+        return "weekday";
+      }
+      var DAY_LABEL = { weekday: "平日", saturday: "土曜", sunday: "日曜・祝日" };
+
+      // 時刻表オブジェクト → 全発車時刻（分換算・昇順）
+      function flattenTT(ttObj) {
+        var all = [];
+        Object.keys(ttObj).forEach(function (h) {
+          ttObj[h].forEach(function (m) { all.push(parseInt(h, 10) * 60 + m); });
+        });
+        all.sort(function (a, b) { return a - b; });
+        return all;
+      }
+
+      function renderDirection(dirEl, cfg, now, dayKey) {
+        var nowMin = now.getHours() * 60 + now.getMinutes();
+        var box = dirEl.querySelector(".next-box");
+        var nextTimeEl = dirEl.querySelector(".next-time");
+        var nextAfterEl = dirEl.querySelector(".next-after");
+        var nextMsgEl = dirEl.querySelector(".next-msg");
+        var lateBox = dirEl.querySelector(".late-box");
+        var lateTitle = dirEl.querySelector(".late-title");
+        var grid = dirEl.querySelector(".tt-grid");
+        var summary = dirEl.querySelector(".tt-summary");
+
+        var todayTT = cfg.tt[dayKey] || null;
+        // グリッドに表示するダイヤ：今日の分が無ければ平日分（平日のみ対応の方向）
+        var gridKey = todayTT ? dayKey : "weekday";
+        var gridTT = cfg.tt[gridKey];
+        var all = todayTT ? flattenTT(todayTT) : [];
+
+        // 次発（定刻が現在時刻以降の最初の便）と、直前の便（定刻が現在時刻より前の最後の便）
+        var nextIdx = -1;
+        var prevIdx = -1;
+        for (var i = 0; i < all.length; i++) {
+          if (all[i] >= nowMin) { nextIdx = i; break; }
+          prevIdx = i;
+        }
+        if (nextIdx === -1 && all.length) prevIdx = all.length - 1;
+
+        // 直前のバス表示：定刻から LATE_WINDOW_MIN 分以内、かつ次の便の定刻前まで残す
+        var showLate = false;
+        if (todayTT && prevIdx >= 0) {
+          var sincePrev = nowMin - all[prevIdx];
+          var beforeNext = (nextIdx === -1) || (nowMin < all[nextIdx]);
+          if (sincePrev > 0 && sincePrev <= LATE_WINDOW_MIN && beforeNext) showLate = true;
+        }
+        lateBox.hidden = !showLate;
+        if (showLate) {
+          lateTitle.textContent = "直前のバス 定刻 " + fmt(all[prevIdx]) + " 発";
+        }
+
+        box.hidden = false;
+        nextTimeEl.textContent = "";
+        nextAfterEl.textContent = "";
+        nextMsgEl.textContent = "";
+
+        if (!todayTT) {
+          nextMsgEl.textContent = "今日は" + DAY_LABEL[dayKey] + "ダイヤです。この方向の時刻表は平日のみ対応しています。下の時刻表は平日用です。発車時刻は「今の接近情報を見る」で確認してください。";
+        } else if (nextIdx === -1) {
+          nextTimeEl.textContent = "本日は終了";
+          var tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+          var tKey = dayKeyOf(tomorrow);
+          var tTT = cfg.tt[tKey];
+          if (tTT) {
+            var tAll = flattenTT(tTT);
+            nextMsgEl.textContent = "時刻表上の本日の便は終わりました。明日の" + DAY_LABEL[tKey] + "ダイヤ始発は " + fmt(tAll[0]) + " 発です。";
+          } else {
+            nextMsgEl.textContent = "時刻表上の本日の便は終わりました。";
+          }
+        } else {
+          var diff = all[nextIdx] - nowMin;
+          nextTimeEl.textContent = fmt(all[nextIdx]) + " 発";
+          var after = [];
+          if (diff === 0) after.push("定刻は今です（遅れている場合はまだ来ていません）");
+          else after.push("定刻まで あと約" + diff + "分");
+          if (all[nextIdx + 1] !== undefined) after.push("その次は " + fmt(all[nextIdx + 1]) + " 発");
+          else after.push("これが最終便です");
+          nextAfterEl.textContent = after.join("｜");
+        }
+
+        // 時刻表グリッド（過ぎた便の時間帯は薄く、次の便の時間帯は強調）
+        if (summary) {
+          summary.textContent = DAY_LABEL[gridKey] + "の時刻表（" + cfg.from + " 発）";
+        }
+        if (!grid.dataset.builtFor || grid.dataset.builtFor !== gridKey) {
+          var html = "";
+          Object.keys(gridTT).forEach(function (h) {
+            var mins = gridTT[h].map(function (m) { return pad(m); }).join("・");
+            html += '<span class="row" data-hour="' + h + '"><b>' + h + "時</b>" + mins + "</span>";
+          });
+          grid.innerHTML = html;
+          grid.dataset.builtFor = gridKey;
+        }
+        var rows = grid.querySelectorAll(".row");
+        if (todayTT) {
+          var nextHour = (nextIdx >= 0) ? Math.floor(all[nextIdx] / 60) : -1;
+          rows.forEach(function (row) {
+            var h = parseInt(row.getAttribute("data-hour"), 10);
+            row.classList.toggle("past", h < now.getHours());
+            row.classList.toggle("next", h === nextHour);
+          });
+        } else {
+          rows.forEach(function (row) {
+            row.classList.remove("past");
+            row.classList.remove("next");
+          });
+        }
+      }
+
+      function render() {
+        var now = new Date();
+        var clockEl = document.getElementById("clock");
+        var dayEl = document.getElementById("daytype");
+        var dayNames = ["日曜", "月曜", "火曜", "水曜", "木曜", "金曜", "土曜"];
+        var dayKey = dayKeyOf(now);
+        clockEl.textContent = (now.getMonth() + 1) + "/" + now.getDate() + "（" + dayNames[now.getDay()] + "） " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+        dayEl.textContent = DAY_LABEL[dayKey] + "ダイヤ";
+
+        document.querySelectorAll(".direction[data-dir]").forEach(function (dirEl) {
+          var cfg = TIMETABLES[dirEl.getAttribute("data-dir")];
+          if (cfg) renderDirection(dirEl, cfg, now, dayKey);
+        });
+      }
+
+      render();
+      setInterval(render, 30000);
+    </script>
+
+    
+  </body>
+</html>
