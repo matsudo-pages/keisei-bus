@@ -1,15 +1,30 @@
 <!doctype html>
 <html lang="ja">
   <head>
-<meta name="robots" content="noindex,nofollow">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>京成バス運行情報｜市川駅⇔市川総合病院・府中橋</title>
     <style>
+      :root {
+        --paper: #f2f5fa;
+        --surface: #fff;
+        --ink: #102746;
+        --secondary: #50637a;
+        --line: #dbe3ed;
+        --blue: #154dcc;
+        --blue-soft: #eaf1ff;
+        --green: #0a745e;
+        --green-soft: #e1f5ee;
+        --sun: #ffeb9e;
+        --sun-ink: #543a06;
+        --action: #142f51;
+        --focus: #864000;
+        --dock-h: 84px;
+      }
       * { box-sizing: border-box; }
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
       @media (prefers-reduced-motion: no-preference) {
         html { scroll-behavior: smooth; }
       }
@@ -20,217 +35,306 @@
 
       body {
         margin: 0;
-        background: #f5f7fa;
-        color: #172033;
-        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
-        font-size: 14px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+        font-size: 16px;
         line-height: 1.5;
         -webkit-text-size-adjust: 100%;
+        /* 固定ドック（84px＋safe-area）に本文下部の余白20pxを足して、最後の注意書きが隠れないようにする */
+        padding-bottom: calc(var(--dock-h) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 20px);
       }
       main {
-        max-width: 480px;
+        max-width: 34rem;
         margin: 0 auto;
-        padding: 16px;
+        padding: 0 16px;
       }
       @media (max-width: 375px) {
-        main { padding: 12px; }
+        main { padding: 0 12px; }
       }
-      a { color: #174d91; }
+      a { color: var(--blue); }
       a:focus-visible, button:focus-visible, summary:focus-visible {
-        outline: 3px solid #2563b5;
-        outline-offset: 2px;
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
       }
+      .num { font-variant-numeric: tabular-nums; letter-spacing: -0.035em; }
 
-      /* ===== ヘッダー ===== */
+      /* ===== 冒頭のグラデーション帯 ===== */
+      .hero {
+        margin: 0 -16px;
+        padding: 18px 16px;
+        min-height: 6.5rem;
+        background: linear-gradient(110deg, #e9f5ff 4%, #d9edff 60%, #c6e8ff);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      @media (max-width: 375px) {
+        .hero { margin: 0 -12px; padding: 18px 12px; }
+      }
+      .hero-text { flex: 1 1 auto; max-width: 64%; min-width: 0; }
       h1 {
-        font-size: 22px;
-        font-weight: 700;
+        font-size: clamp(22px, 6vw, 26px);
+        font-weight: 800;
         margin: 0;
-        color: #10244a;
-        line-height: 1.3;
+        color: var(--ink);
+        line-height: 1.36;
       }
       .subtitle {
-        font-size: 12px;
-        color: #64748b;
-        margin: 4px 0 12px;
+        font-size: 13px;
+        color: var(--secondary);
+        margin: 6px 0 0;
       }
+      .hero-art {
+        flex: 0 1 51%;
+        max-width: 12rem;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .hero-art svg { width: 100%; height: auto; display: block; }
+
+      /* ===== 現在時刻バー ===== */
       .status-row {
+        margin: 0 -16px;
+        padding: 0 16px;
+        min-height: 3.25rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
       }
+      @media (max-width: 375px) {
+        .status-row { margin: 0 -12px; padding: 0 12px; }
+      }
       .status-left {
         display: flex;
-        align-items: baseline;
-        gap: 8px;
+        align-items: center;
+        gap: 6px;
         flex-wrap: wrap;
+        min-height: 44px;
+      }
+      .status-left svg { flex: 0 0 auto; color: var(--secondary); }
+      .now-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--secondary);
       }
       .clock {
         font-size: 18px;
-        font-weight: 600;
+        font-weight: 800;
+        color: var(--ink);
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.035em;
       }
       .daytype {
         font-size: 12px;
         font-weight: 600;
-        color: #64748b;
+        color: var(--secondary);
       }
       .status-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 700;
+        color: var(--blue);
         text-decoration: none;
         white-space: nowrap;
-        padding: 8px 0;
       }
       .status-link:hover { text-decoration: underline; }
 
-      /* ===== 区間ジャンプナビ（sticky） ===== */
-      nav.jump {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        display: flex;
-        gap: 8px;
-        background: #f5f7fa;
-        padding: 8px 0;
+      /* ===== 区間見出し ===== */
+      section.route {
+        --accent: var(--blue);
+        --soft: var(--blue-soft);
+        --accent-line: rgba(21, 77, 204, 0.35);
+        margin-top: 20px;
+        scroll-margin-top: 16px;
       }
-      nav.jump a {
-        flex: 1;
+      section.route:first-of-type { margin-top: 16px; }
+      section.route-b {
+        --accent: var(--green);
+        --soft: var(--green-soft);
+        --accent-line: rgba(10, 116, 94, 0.35);
+      }
+      section.route > h2 {
         display: flex;
         align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        text-align: center;
-        padding: 10px 4px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-      }
-      nav.jump a.jump-a { background: #edf3fc; color: #2563b5; }
-      nav.jump a.jump-b { background: #e8f4f1; color: #168579; }
-
-      /* ===== 区間 ===== */
-      section.route {
-        --accent: #2563b5;
-        --tint: #edf3fc;
-        scroll-margin-top: 64px;
-        margin-top: 24px;
-      }
-      section.route-a { --accent: #2563b5; --tint: #edf3fc; }
-      section.route-b { --accent: #168579; --tint: #e8f4f1; }
-      section.route > h2 {
-        font-size: 16px;
-        font-weight: 700;
-        border-left: 4px solid var(--accent);
-        padding-left: 8px;
-        margin: 0 0 12px;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: var(--ink);
+        margin: 0 0 10px;
         line-height: 1.4;
+      }
+      .sec-badge {
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      section.route > h2::after {
+        content: "";
+        flex: 1 1 auto;
+        height: 1px;
+        background: var(--accent-line);
       }
 
       /* ===== 方向カード ===== */
       article.card {
-        background: #ffffff;
-        border: 1px solid #e1e7ef;
-        border-radius: 14px;
-        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--accent);
+        border-radius: 18px;
+        box-shadow: 0 3px 9px rgba(24, 56, 94, 0.08), 0 1px 2px rgba(24, 56, 94, 0.06);
+        padding: 14px 16px 16px;
         margin-bottom: 12px;
+        scroll-margin-top: 16px;
       }
       article.card:last-child { margin-bottom: 0; }
       .direction-head {
-        background: var(--tint);
-        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
       }
-      .dir-label {
-        display: block;
-        color: var(--accent);
-        font-size: 11px;
-        font-weight: 600;
+      .badge {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 2px 8px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.3;
       }
+      .badge.fill { background: var(--accent); color: #ffffff; }
+      .badge.line { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
       .direction-head h3 {
         font-size: 17px;
-        font-weight: 700;
-        margin: 2px 0 0;
+        font-weight: 800;
+        margin: 0;
         line-height: 1.35;
+        color: var(--ink);
       }
-      .card-body { padding: 12px; }
+      .direction-head h3 .arrow { color: var(--accent); margin: 0 6px; }
 
       /* ===== 次のバス／直前のバス ===== */
       .times {
         display: grid;
-        grid-template-columns: 3fr 2fr;
+        grid-template-columns: 1.55fr 1fr;
         align-items: start;
-        gap: 12px;
-        font-variant-numeric: tabular-nums;
+        gap: 14px;
+        margin-top: 12px;
       }
       .next-label {
         display: block;
-        font-size: 12px;
-        font-weight: 600;
+        font-size: 13px;
+        font-weight: 800;
         color: var(--accent);
       }
       .next-time {
         display: block;
-        font-size: clamp(44px, 12vw, 48px);
-        line-height: 1.05;
-        letter-spacing: -1.5px;
-        color: #10244a;
-        font-weight: 750;
+        font-size: clamp(42px, 12vw, 48px);
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-weight: 700;
       }
       .next-time.ended {
         font-size: 30px;
         letter-spacing: 0;
-        line-height: 1.2;
+        line-height: 1.25;
+        color: var(--ink);
         padding: 6px 0;
       }
       .next-remaining {
-        display: block;
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--accent);
-        margin-top: 2px;
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 2px 10px;
+        margin-top: 6px;
+        border-radius: 999px;
+        background: var(--sun);
+        color: var(--sun-ink);
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.35;
       }
-      .next-remaining.soon { color: #b45309; }
+      .next-remaining:empty { display: none; }
+      /* 運休・本日終了のときは残り時間ではないので、黄色札ではなく通常の注記として出す */
+      .next-time.ended ~ .next-remaining {
+        background: transparent;
+        color: var(--secondary);
+        padding: 2px 0;
+        font-weight: 600;
+      }
       .next-after {
         display: block;
         font-size: 12px;
-        color: #64748b;
-        margin-top: 2px;
+        color: var(--secondary);
+        margin-top: 6px;
       }
       .prev {
-        border-left: 1px solid #e1e7ef;
-        padding-left: 12px;
-        color: #64748b;
+        border-left: 1px solid var(--line);
+        padding-left: 14px;
+        color: var(--secondary);
       }
       .prev-label {
         display: block;
-        font-size: 12px;
-        font-weight: 600;
+        font-size: 13px;
+        font-weight: 700;
       }
       .prev-time {
         display: block;
-        font-size: 26px;
-        font-weight: 600;
-        line-height: 1.2;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.035em;
       }
+      .prev-suffix { font-size: 13px; letter-spacing: 0; margin-left: 2px; }
       .prev-note {
         display: block;
         font-size: 11px;
         margin-top: 2px;
       }
 
-      /* ===== のりば・系統などの補足 ===== */
+      /* ===== 停留所・系統・所要時間 ===== */
       .meta {
-        font-size: 12px;
-        color: #475569;
-        margin: 10px 0 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--secondary);
+        margin: 12px 0 0;
+      }
+      .meta svg { flex: 0 0 auto; color: var(--secondary); }
+      .meta .sep {
+        flex: 0 0 auto;
+        width: 1px;
+        height: 12px;
+        background: var(--line);
       }
       .detail {
         font-size: 12px;
-        color: #64748b;
-        margin: 4px 0 0;
+        color: var(--secondary);
+        margin: 6px 0 0;
       }
 
       /* ===== 接近情報ボタン ===== */
@@ -238,19 +342,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #10244a;
+        gap: 6px;
+        background: var(--ink);
         color: #ffffff;
-        border-radius: 8px;
+        border-radius: 12px;
         width: 100%;
-        min-height: 48px;
+        min-height: 52px;
         padding: 10px 12px;
-        margin-top: 12px;
-        font-size: 14px;
-        font-weight: 600;
+        margin-top: 14px;
+        font-size: 16px;
+        font-weight: 800;
         text-decoration: none;
         text-align: center;
+        transition: filter 0.12s ease, transform 0.12s ease;
       }
-      a.cta:active { filter: brightness(1.25); }
+      a.cta:active { filter: brightness(0.82); transform: translateY(1px); }
       a.sub-link {
         display: inline-flex;
         align-items: center;
@@ -264,19 +370,33 @@
       /* ===== 時刻表（折りたたみ） ===== */
       details.tt { margin-top: 2px; }
       details.tt summary {
-        min-height: 44px;
+        min-height: 52px;
+        border-top: 1px solid var(--line);
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
         cursor: pointer;
-        font-weight: 600;
-        font-size: 13px;
         list-style: none;
-        color: #172033;
+        color: var(--ink);
       }
       details.tt summary::-webkit-details-marker { display: none; }
-      details.tt summary::after { content: "⌄"; font-size: 16px; color: #64748b; }
-      details.tt[open ] summary::after { content: "⌃"; }
+      .tt-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .tt-left svg { color: var(--secondary); flex: 0 0 auto; }
+      .tt-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tt-day { font-size: 13px; color: var(--secondary); }
+      .tt-chev { font-size: 16px; color: var(--secondary); line-height: 1; }
+      details.tt[open ] summary .tt-chev { transform: rotate(180deg); }
       .tabs {
         display: flex;
         gap: 4px;
@@ -292,83 +412,200 @@
         border-radius: 6px;
         font: inherit;
         font-size: 13px;
-        color: #475569;
+        color: var(--secondary);
         cursor: pointer;
       }
       .tabs button[aria-pressed="true"] {
-        background: #ffffff;
-        color: #10244a;
+        background: var(--surface);
+        color: var(--ink);
         font-weight: 700;
       }
       table.schedule {
         width: 100%;
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         margin-top: 8px;
         font-size: 13px;
       }
       table.schedule th, table.schedule td {
-        padding: 8px;
-        border-bottom: 1px solid #e1e7ef;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
         text-align: left;
-        vertical-align: top;
+        vertical-align: middle;
+        min-height: 40px;
       }
       table.schedule th {
-        width: 44px;
-        background: #f5f7fa;
-        font-weight: 600;
+        width: 48px;
+        padding-right: 8px;
+        background: transparent;
         white-space: nowrap;
       }
-      table.schedule td span {
-        display: inline-block;
-        padding: 4px 8px;
-        border-radius: 5px;
+      .hour-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--soft);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 800;
         font-variant-numeric: tabular-nums;
       }
-      table.schedule td span.highlight { background: #10244a; color: #ffffff; font-weight: 700; }
-      table.schedule td span.past { color: #64748b; }
+      table.schedule td { padding-left: 6px; }
+      table.schedule td span {
+        display: inline-block;
+        padding: 3px 7px;
+        margin: 3px 2px;
+        border-radius: 7px;
+        font-size: 17px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.035em;
+      }
+      table.schedule td span.highlight { background: var(--accent); color: #ffffff; }
+      table.schedule td span.past { color: var(--secondary); text-decoration: line-through; }
       .tt-note {
         font-size: 11px;
-        color: #64748b;
+        color: var(--secondary);
         line-height: 1.6;
         margin: 8px 0 4px;
       }
 
       footer {
         font-size: 11px;
-        color: #64748b;
+        color: var(--secondary);
         line-height: 1.7;
-        padding: 8px 0 24px;
+        padding: 16px 0 8px;
       }
       footer p { margin: 0 0 6px; }
+
+      /* ===== 固定一覧（ドック） ===== */
+      .dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -3px 10px rgba(24, 56, 94, 0.1);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .dock-inner {
+        max-width: 34rem;
+        margin: 0 auto;
+        display: flex;
+        height: var(--dock-h);
+      }
+      .dock-item {
+        --accent: var(--blue);
+        --soft: var(--blue-soft);
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding: 6px 2px;
+        text-decoration: none;
+        color: var(--ink);
+        border-left: 1px solid var(--line);
+      }
+      .dock-item:first-child { border-left: 0; }
+      .dock-item.green { --accent: var(--green); --soft: var(--green-soft); }
+      .dock-item.active {
+        background: var(--soft);
+        box-shadow: inset 0 4px 0 var(--accent);
+      }
+      .dock-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--secondary);
+        white-space: nowrap;
+      }
+      .dock-dot {
+        flex: 0 0 auto;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .dock-time {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.035em;
+      }
+      .dock-item.active .dock-time { color: var(--accent); }
+      .dock-rem {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--secondary);
+        white-space: nowrap;
+      }
+      @media (max-width: 395px) {
+        .dock-time { font-size: 21px; }
+        .dock-name { font-size: 11px; }
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <h1>京成バス運行情報</h1>
-        <p class="subtitle">市川駅周辺のバス発車案内</p>
+        <div class="hero">
+          <div class="hero-text">
+            <h1>京成バス運行情報</h1>
+            <p class="subtitle">市川駅周辺のバス発車案内</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 200 96" width="192" height="92" focusable="false" aria-hidden="true">
+              <rect x="6" y="80" width="188" height="4" rx="2" fill="#9fc6e8" />
+              <rect x="14" y="86" width="34" height="3" rx="1.5" fill="#c3ddf2" />
+              <rect x="84" y="86" width="34" height="3" rx="1.5" fill="#c3ddf2" />
+              <rect x="152" y="86" width="34" height="3" rx="1.5" fill="#c3ddf2" />
+              <path d="M22 74 V30 a8 8 0 0 1 8-8 h118 a10 10 0 0 1 9 5 l14 20 a10 10 0 0 1 2 6 v21 z" fill="#2f6fb4" />
+              <path d="M22 74 V30 a8 8 0 0 1 8-8 h118 a10 10 0 0 1 9 5 l3 4 H22 z" fill="#3f83c4" />
+              <rect x="30" y="28" width="20" height="16" rx="3" fill="#eaf6ff" />
+              <rect x="56" y="28" width="20" height="16" rx="3" fill="#eaf6ff" />
+              <rect x="82" y="28" width="20" height="16" rx="3" fill="#eaf6ff" />
+              <rect x="108" y="28" width="20" height="16" rx="3" fill="#eaf6ff" />
+              <path d="M138 28 h14 l11 16 h-25 z" fill="#eaf6ff" />
+              <rect x="22" y="52" width="151" height="5" fill="#ffffff" opacity="0.85" />
+              <circle cx="50" cy="76" r="10" fill="#123c63" />
+              <circle cx="50" cy="76" r="4.5" fill="#d7e9f7" />
+              <circle cx="140" cy="76" r="10" fill="#123c63" />
+              <circle cx="140" cy="76" r="4.5" fill="#d7e9f7" />
+              <circle cx="166" cy="62" r="3" fill="#ffd94d" />
+            </svg>
+          </div>
+        </div>
         <div class="status-row">
           <span class="status-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <span class="now-label">現在</span>
             <span class="clock" id="clock">--:--</span>
             <span class="daytype" id="daytype">読み込み中</span>
           </span>
-          <a class="status-link" href="https://www.keiseibus.co.jp/operation-status/" target="_blank" rel="noopener">公式運行状況 ↗</a>
+          <a class="status-link" href="https://www.keiseibus.co.jp/operation-status/" target="_blank" rel="noopener">公式の運行状況 ↗</a>
         </div>
       </header>
 
-      <nav class="jump" aria-label="区間へ移動">
-        <a class="jump-a" href="#route-hospital">総合病院・菅野 ↓</a>
-        <a class="jump-b" href="#route-fuchu">府中橋 ↓</a>
-      </nav>
-
       <!-- 区間A：市川駅 ⇔ 市川総合病院・菅野 -->
       <section class="route route-a" id="route-hospital" aria-labelledby="h-hospital">
-        <h2 id="h-hospital">市川駅 ⇔ 市川総合病院・菅野</h2>
+        <h2 id="h-hospital"><span class="sec-badge" aria-hidden="true">A</span>市川駅 ⇔ 市川総合病院・菅野</h2>
 
-        <article class="card" data-dir="st-hosp">
+        <article class="card" id="card-st-hosp" data-dir="st-hosp">
           <div class="direction-head">
-            <span class="dir-label">市川駅から出発</span>
-            <h3>市川駅 → 市川総合病院</h3>
+            <span class="badge fill">駅発</span>
+            <h3>市川駅<span class="arrow" aria-hidden="true">→</span>市川総合病院</h3>
           </div>
           <div class="card-body">
             <div class="times">
@@ -384,12 +621,12 @@
                 <span class="prev-note"></span>
               </div>
             </div>
-            <p class="meta">北口 2番のりば ・ 市61・市62 ・ 所要 約8〜15分</p>
+            <p class="meta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 21v-8" /><rect x="5" y="3" width="14" height="10" rx="2" /><path d="M9 9.5h6" /></svg><span>北口 2番のりば</span><span class="sep" aria-hidden="true"></span><span>市61・市62</span><span class="sep" aria-hidden="true"></span><span>所要 約8〜15分</span></p>
             <p class="detail">市川学園行。市61は八方橋経由、市62は八幡六丁目経由です。</p>
-            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001376" target="_blank" rel="noopener">今の接近情報を見る ↗</a>
+            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001376" target="_blank" rel="noopener">今の接近情報を見る <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7" /><path d="M9 7h8v8" /></svg></a>
             <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020618&amp;course-sequence=0008200359-1" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
             <details class="tt">
-              <summary><span class="tt-summary">今日の時刻表</span></summary>
+              <summary><span class="tt-left"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>今日の時刻表</span><span class="tt-right"><span class="tt-day"></span><span class="tt-chev" aria-hidden="true">⌄</span></span></summary>
               <div class="tabs" role="group" aria-label="曜日切替">
                 <button type="button" data-day="weekday">平日</button>
                 <button type="button" data-day="saturday">土曜</button>
@@ -401,10 +638,10 @@
           </div>
         </article>
 
-        <article class="card" data-dir="sugano-st">
+        <article class="card" id="card-sugano-st" data-dir="sugano-st">
           <div class="direction-head">
-            <span class="dir-label">市川駅へ向かう</span>
-            <h3>菅野四丁目 → 市川駅</h3>
+            <span class="badge line">駅行</span>
+            <h3>菅野四丁目<span class="arrow" aria-hidden="true">→</span>市川駅</h3>
           </div>
           <div class="card-body">
             <div class="times">
@@ -420,12 +657,12 @@
                 <span class="prev-note"></span>
               </div>
             </div>
-            <p class="meta">市61 ・ 所要 約13分</p>
+            <p class="meta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 21v-8" /><rect x="5" y="3" width="14" height="10" rx="2" /><path d="M9 9.5h6" /></svg><span>市61</span><span class="sep" aria-hidden="true"></span><span>所要 約13分</span></p>
             <p class="detail">市61 市川駅行［八方橋経由］。市川総合病院の1つ手前のバス停です。</p>
-            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020906&amp;pole=000000001450" target="_blank" rel="noopener">今の接近情報を見る ↗</a>
+            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020906&amp;pole=000000001450" target="_blank" rel="noopener">今の接近情報を見る <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7" /><path d="M9 7h8v8" /></svg></a>
             <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020906&amp;course-sequence=0008200357-15" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
             <details class="tt">
-              <summary><span class="tt-summary">今日の時刻表</span></summary>
+              <summary><span class="tt-left"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>今日の時刻表</span><span class="tt-right"><span class="tt-day"></span><span class="tt-chev" aria-hidden="true">⌄</span></span></summary>
               <div class="tabs" role="group" aria-label="曜日切替">
                 <button type="button" data-day="weekday">平日</button>
                 <button type="button" data-day="saturday">土曜</button>
@@ -440,12 +677,12 @@
 
       <!-- 区間B：市川駅 ⇔ 府中橋 -->
       <section class="route route-b" id="route-fuchu" aria-labelledby="h-fuchu">
-        <h2 id="h-fuchu">市川駅 ⇔ 府中橋</h2>
+        <h2 id="h-fuchu"><span class="sec-badge" aria-hidden="true">B</span>市川駅 ⇔ 府中橋</h2>
 
-        <article class="card" data-dir="st-fuchu">
+        <article class="card" id="card-st-fuchu" data-dir="st-fuchu">
           <div class="direction-head">
-            <span class="dir-label">市川駅から出発</span>
-            <h3>市川駅 → 府中橋</h3>
+            <span class="badge fill">駅発</span>
+            <h3>市川駅<span class="arrow" aria-hidden="true">→</span>府中橋</h3>
           </div>
           <div class="card-body">
             <div class="times">
@@ -461,12 +698,12 @@
                 <span class="prev-note"></span>
               </div>
             </div>
-            <p class="meta">3番のりば ・ 松51系 ・ 所要 約11分</p>
+            <p class="meta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 21v-8" /><rect x="5" y="3" width="14" height="10" rx="2" /><path d="M9 9.5h6" /></svg><span>3番のりば</span><span class="sep" aria-hidden="true"></span><span>松51系</span><span class="sep" aria-hidden="true"></span><span>所要 約11分</span></p>
             <p class="detail">松51／51-2／54／55 松戸駅行。府中橋は市川真間駅の先、市川駅から数停留所です。</p>
-            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001374" target="_blank" rel="noopener">今の接近情報を見る ↗</a>
+            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020618&amp;pole=000000001374" target="_blank" rel="noopener">今の接近情報を見る <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7" /><path d="M9 7h8v8" /></svg></a>
             <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020618&amp;course-sequence=0008200426-1" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
             <details class="tt">
-              <summary><span class="tt-summary">今日の時刻表</span></summary>
+              <summary><span class="tt-left"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>今日の時刻表</span><span class="tt-right"><span class="tt-day"></span><span class="tt-chev" aria-hidden="true">⌄</span></span></summary>
               <div class="tabs" role="group" aria-label="曜日切替">
                 <button type="button" data-day="weekday">平日</button>
                 <button type="button" data-day="saturday">土曜</button>
@@ -478,10 +715,10 @@
           </div>
         </article>
 
-        <article class="card" data-dir="fuchu-st">
+        <article class="card" id="card-fuchu-st" data-dir="fuchu-st">
           <div class="direction-head">
-            <span class="dir-label">市川駅へ向かう</span>
-            <h3>府中橋 → 市川駅</h3>
+            <span class="badge fill">府中橋発</span>
+            <h3>府中橋<span class="arrow" aria-hidden="true">→</span>市川駅</h3>
           </div>
           <div class="card-body">
             <div class="times">
@@ -497,12 +734,12 @@
                 <span class="prev-note"></span>
               </div>
             </div>
-            <p class="meta">松51系 ・ 所要 約11分</p>
+            <p class="meta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 21v-8" /><rect x="5" y="3" width="14" height="10" rx="2" /><path d="M9 9.5h6" /></svg><span>松51系</span><span class="sep" aria-hidden="true"></span><span>所要 約11分</span></p>
             <p class="detail">松51系 市川駅行（市41・市42など、ほかの市川駅行も同じのりばから出ます）。</p>
-            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020884&amp;pole=000000001394" target="_blank" rel="noopener">今の接近情報を見る ↗</a>
+            <a class="cta" href="https://transfer-cloud.navitime.biz/keiseibus-group/approachings?departure-busstop=00020884&amp;pole=000000001394" target="_blank" rel="noopener">今の接近情報を見る <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7" /><path d="M9 7h8v8" /></svg></a>
             <a class="sub-link" href="https://transfer-cloud.navitime.biz/keiseibus-group/courses/timetables?busstop=00020884&amp;course-sequence=0008200428-25" target="_blank" rel="noopener">こののりばの時刻表を見る ›</a>
             <details class="tt">
-              <summary><span class="tt-summary">今日の時刻表</span></summary>
+              <summary><span class="tt-left"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>今日の時刻表</span><span class="tt-right"><span class="tt-day"></span><span class="tt-chev" aria-hidden="true">⌄</span></span></summary>
               <div class="tabs" role="group" aria-label="曜日切替">
                 <button type="button" data-day="weekday">平日</button>
                 <button type="button" data-day="saturday">土曜</button>
@@ -520,6 +757,32 @@
         <p>※ このページは位置情報を取得せず、入力や送信も行いません。ダイヤ改正や工事などで変わることがあります。</p>
       </footer>
     </main>
+
+    <!-- 固定一覧（ドック）：タップで該当カードへ移動 -->
+    <nav class="dock" aria-label="方向別の次発一覧">
+      <div class="dock-inner">
+        <a class="dock-item active" data-dock="st-hosp" href="#card-st-hosp">
+          <span class="dock-name"><span class="dock-dot" aria-hidden="true"></span>病院行</span>
+          <span class="dock-time">--:--</span>
+          <span class="dock-rem"></span>
+        </a>
+        <a class="dock-item" data-dock="sugano-st" href="#card-sugano-st">
+          <span class="dock-name"><span class="dock-dot" aria-hidden="true"></span>市川駅行</span>
+          <span class="dock-time">--:--</span>
+          <span class="dock-rem"></span>
+        </a>
+        <a class="dock-item green" data-dock="st-fuchu" href="#card-st-fuchu">
+          <span class="dock-name"><span class="dock-dot" aria-hidden="true"></span>府中橋行</span>
+          <span class="dock-time">--:--</span>
+          <span class="dock-rem"></span>
+        </a>
+        <a class="dock-item green" data-dock="fuchu-st" href="#card-fuchu-st">
+          <span class="dock-name"><span class="dock-dot" aria-hidden="true"></span>市川駅行</span>
+          <span class="dock-time">--:--</span>
+          <span class="dock-rem"></span>
+        </a>
+      </div>
+    </nav>
 
     <script>
       // ===== 時刻表データ（京成バスナビ公式時刻表で確認・2026年12月28日現在） =====
@@ -771,6 +1034,25 @@
         return all;
       }
 
+      // 固定一覧（ドック）の該当方向へ、次発と残り時間を反映する
+      function updateDock(dirKey, todayTT, all, nextIdx, nowMin) {
+        var item = document.querySelector('.dock-item[data-dock="' + dirKey + '"]');
+        if (!item) return;
+        var timeEl = item.querySelector(".dock-time");
+        var remEl = item.querySelector(".dock-rem");
+        if (!todayTT) {
+          timeEl.textContent = "運休";
+          remEl.textContent = "本日運休";
+        } else if (nextIdx === -1) {
+          timeEl.textContent = "終了";
+          remEl.textContent = "本日終了";
+        } else {
+          var diff = all[nextIdx] - nowMin;
+          timeEl.textContent = fmt(all[nextIdx]);
+          remEl.textContent = diff === 0 ? "まもなく発車" : "あと約" + diff + "分";
+        }
+      }
+
       function renderDirection(card, cfg, now, dayKey) {
         var nowMin = now.getHours() * 60 + now.getMinutes();
         var nextTimeEl = card.querySelector(".next-time");
@@ -793,7 +1075,7 @@
 
         // --- 直前のバス ---
         if (todayTT && prevIdx >= 0) {
-          prevTimeEl.textContent = fmt(all[prevIdx]);
+          prevTimeEl.innerHTML = fmt(all[prevIdx]) + '<span class="prev-suffix">発</span>';
           prevNoteEl.textContent = "発車時刻経過";
         } else {
           prevTimeEl.textContent = "— —";
@@ -802,7 +1084,6 @@
 
         // --- 次のバス ---
         nextTimeEl.classList.remove("ended");
-        nextRemEl.classList.remove("soon");
         nextTimeEl.textContent = "";
         nextRemEl.textContent = "";
         nextAfterEl.textContent = "";
@@ -828,20 +1109,21 @@
           nextTimeEl.textContent = fmt(all[nextIdx]);
           if (diff === 0) {
             nextRemEl.textContent = "まもなく発車予定";
-            nextRemEl.classList.add("soon");
           } else {
             nextRemEl.textContent = "あと約" + diff + "分";
-            if (diff <= 5) nextRemEl.classList.add("soon");
           }
           if (all[nextIdx + 1] !== undefined) nextAfterEl.textContent = "その次は " + fmt(all[nextIdx + 1]) + " 発";
           else nextAfterEl.textContent = "これが最終便です";
         }
 
+        // --- 固定一覧（ドック）へ同じ次発を反映 ---
+        updateDock(card.getAttribute("data-dir"), todayTT, all, nextIdx, nowMin);
+
         // --- 時刻表テーブル（曜日タブで切替・上部の「次のバス」は当日ダイヤ基準のまま） ---
         var sel = card.getAttribute("data-day-sel") || dayKey;
         if (!cfg.tt[sel]) sel = "weekday";
-        var summaryEl = card.querySelector(".tt-summary");
-        if (summaryEl) summaryEl.textContent = DAY_LABEL[sel] + "の時刻表";
+        var dayEl = card.querySelector(".tt-day");
+        if (dayEl) dayEl.textContent = DAY_LABEL[sel];
         card.querySelectorAll(".tabs button").forEach(function (btn) {
           btn.setAttribute("aria-pressed", btn.getAttribute("data-day") === sel ? "true" : "false");
         });
@@ -859,7 +1141,7 @@
             }
             return '<span' + (cls ? ' class="' + cls + '"' : "") + ">" + pad(m) + "</span>";
           }).join("");
-          html += '<tr><th scope="row">' + h + "時</th><td>" + spans + "</td></tr>";
+          html += '<tr><th scope="row"><span class="hour-chip">' + h + "時</span></th><td>" + spans + "</td></tr>";
         });
         card.querySelector(".tt-body").innerHTML = html;
       }
@@ -888,6 +1170,28 @@
           });
         });
       });
+
+      // 固定一覧（ドック）：表示中のカードに合わせて選択状態を切り替える
+      function setActiveDock(dirKey) {
+        document.querySelectorAll(".dock-item").forEach(function (item) {
+          item.classList.toggle("active", item.getAttribute("data-dock") === dirKey);
+        });
+      }
+      document.querySelectorAll(".dock-item").forEach(function (item) {
+        item.addEventListener("click", function () {
+          setActiveDock(item.getAttribute("data-dock"));
+        });
+      });
+      if ("IntersectionObserver" in window) {
+        var dockObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) setActiveDock(entry.target.getAttribute("data-dir"));
+          });
+        }, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+        document.querySelectorAll("article.card[data-dir]").forEach(function (card) {
+          dockObserver.observe(card);
+        });
+      }
 
       render();
       setInterval(render, 30000);
